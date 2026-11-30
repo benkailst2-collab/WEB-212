@@ -6,6 +6,37 @@
 $pageTitle = $pageTitle ?? 'MovieGo - Hệ Thống Rạp Chiếu Phim Hiện Đại';
 $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $__u = function_exists('currentUser') ? currentUser() : ($_SESSION['user'] ?? null);
+
+// Xác định route hiện tại để highlight đúng mục menu đang chọn
+$__reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$__scriptBase = '';
+if (basename($_SERVER['SCRIPT_NAME'] ?? '') === 'index.php') {
+  $__scriptBase = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+}
+if ($__scriptBase !== '' && strpos($__reqPath, $__scriptBase) === 0) {
+  $__reqPath = substr($__reqPath, strlen($__scriptBase)) ?: '/';
+}
+$__reqPath = rtrim($__reqPath, '/') ?: '/';
+
+$__activeNav = match ($__reqPath) {
+  '/', '/cinema'       => 'home',
+  '/cinema/promotions' => 'promotions',
+  '/cinema/ticket'     => 'ticket',
+  '/cinema/points'     => 'points',
+  default              => '',
+};
+
+$__navClass = function (string $key) use ($__activeNav): string {
+  return $__activeNav === $key
+    ? 'text-amber-400 hover:text-amber-300 transition-colors'
+    : 'text-gray-300 hover:text-amber-400 transition-colors';
+};
+
+$__mobileNavClass = function (string $key) use ($__activeNav): string {
+  return $__activeNav === $key
+    ? 'block px-3 py-2 rounded-lg text-sm font-semibold text-amber-400 bg-amber-500/10 transition-colors'
+    : 'block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-amber-400 transition-colors';
+};
 ?>
 <!DOCTYPE html>
 <html lang="vi" class="dark">
@@ -58,13 +89,13 @@ $__u = function_exists('currentUser') ? currentUser() : ($_SESSION['user'] ?? nu
 
       <!-- Desktop Nav -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
-        <a href="/cinema" class="text-amber-400 hover:text-amber-300 transition-colors">Trang chủ</a>
-        <a href="/cinema#now-showing" class="text-gray-300 hover:text-amber-400 transition-colors">Phim đang chiếu</a>
-        <a href="/cinema#coming-soon" class="text-gray-300 hover:text-amber-400 transition-colors">Phim sắp chiếu</a>
-        <a href="/cinema/promotions" class="text-gray-300 hover:text-amber-400 transition-colors">Khuyến mãi</a>
-        <a href="/cinema/ticket" class="text-gray-300 hover:text-amber-400 transition-colors">Tra cứu vé</a>
+        <a href="/cinema" data-nav="home" class="<?= $__navClass('home') ?>">Trang chủ</a>
+        <a href="/cinema#now-showing" data-nav="now-showing" class="<?= $__navClass('now-showing') ?>">Phim đang chiếu</a>
+        <a href="/cinema#coming-soon" data-nav="coming-soon" class="<?= $__navClass('coming-soon') ?>">Phim sắp chiếu</a>
+        <a href="/cinema/promotions" data-nav="promotions" class="<?= $__navClass('promotions') ?>">Khuyến mãi</a>
+        <a href="/cinema/ticket" data-nav="ticket" class="<?= $__navClass('ticket') ?>">Tra cứu vé</a>
         <?php if ($__u): ?>
-          <a href="/cinema/points" class="text-gray-300 hover:text-amber-400 transition-colors">Điểm thưởng</a>
+          <a href="/cinema/points" data-nav="points" class="<?= $__navClass('points') ?>">Điểm thưởng</a>
         <?php endif; ?>
       </nav>
 
@@ -105,13 +136,13 @@ $__u = function_exists('currentUser') ? currentUser() : ($_SESSION['user'] ?? nu
 
     <!-- Mobile Dropdown Menu -->
     <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800 bg-gray-950/95 backdrop-blur px-4 py-4 space-y-2">
-      <a href="/cinema" class="block px-3 py-2 rounded-lg text-sm font-semibold text-amber-400 bg-amber-500/10">Trang chủ</a>
-      <a href="/cinema#now-showing" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800">Phim đang chiếu</a>
-      <a href="/cinema#coming-soon" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800">Phim sắp chiếu</a>
-      <a href="/cinema/promotions" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800">Khuyến mãi</a>
-      <a href="/cinema/ticket" class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800">Tra cứu vé</a>
+      <a href="/cinema" data-mobile-nav="home" class="<?= $__mobileNavClass('home') ?>">Trang chủ</a>
+      <a href="/cinema#now-showing" data-mobile-nav="now-showing" class="<?= $__mobileNavClass('now-showing') ?>">Phim đang chiếu</a>
+      <a href="/cinema#coming-soon" data-mobile-nav="coming-soon" class="<?= $__mobileNavClass('coming-soon') ?>">Phim sắp chiếu</a>
+      <a href="/cinema/promotions" data-mobile-nav="promotions" class="<?= $__mobileNavClass('promotions') ?>">Khuyến mãi</a>
+      <a href="/cinema/ticket" data-mobile-nav="ticket" class="<?= $__mobileNavClass('ticket') ?>">Tra cứu vé</a>
       <?php if ($__u): ?>
-        <a href="/cinema/points" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-amber-400 bg-amber-500/10">
+        <a href="/cinema/points" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-amber-400 bg-amber-500/10 <?= $__activeNav === 'points' ? 'border border-amber-500/40' : '' ?>">
           <span>⭐ Điểm thưởng của bạn</span>
           <span><?= number_format((int)($__u['points_balance'] ?? 0), 0, ',', '.') ?> điểm</span>
         </a>
@@ -133,6 +164,33 @@ $__u = function_exists('currentUser') ? currentUser() : ($_SESSION['user'] ?? nu
       const menu = document.getElementById('mobile-menu');
       menu.classList.toggle('hidden');
     });
+
+    (function syncHeaderNavActive() {
+      const serverActive = <?= json_encode($__activeNav) ?>;
+      if (serverActive !== 'home') return;
+
+      const desktopActive   = 'text-amber-400 hover:text-amber-300 transition-colors';
+      const desktopInactive = 'text-gray-300 hover:text-amber-400 transition-colors';
+      const mobileActive    = 'block px-3 py-2 rounded-lg text-sm font-semibold text-amber-400 bg-amber-500/10 transition-colors';
+      const mobileInactive  = 'block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-amber-400 transition-colors';
+
+      function applyHashActive() {
+        let key = 'home';
+        if (window.location.hash === '#now-showing') key = 'now-showing';
+        else if (window.location.hash === '#coming-soon') key = 'coming-soon';
+
+        document.querySelectorAll('[data-nav]').forEach(el => {
+          el.className = el.dataset.nav === key ? desktopActive : desktopInactive;
+        });
+        document.querySelectorAll('[data-mobile-nav]').forEach(el => {
+          el.className = el.dataset.mobileNav === key ? mobileActive : mobileInactive;
+        });
+        document.getElementById('mobile-menu')?.classList.add('hidden');
+      }
+
+      applyHashActive();
+      window.addEventListener('hashchange', applyHashActive);
+    })();
   </script>
 
   <!-- Main Content Wrapper -->
