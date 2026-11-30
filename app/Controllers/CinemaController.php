@@ -215,6 +215,13 @@ class CinemaController
         return view('client/cinema/promotions', compact('promotions', 'user', 'loyalty'));
     }
 
+    private function holdKey(int $showtimeId, array $seatCodes): string
+    {
+        $sorted = array_values(array_unique(array_map('strtoupper', $seatCodes)));
+        sort($sorted);
+        return $showtimeId . ':' . implode(',', $sorted);
+    }
+
     /**
      * Thanh toán & Xử lý đặt vé thật lưu vào CSDL (Voucher + Điểm thưởng Loyalty)
      */
@@ -254,6 +261,15 @@ class CinemaController
             $seatCodes = array_values(array_filter(array_map('trim', explode(',', $seatsParam))));
             if (empty($seatCodes)) {
                 redirect('/cinema/seats?showtime_id=' . $showtimeId);
+            }
+
+            // Kiểm tra thời gian giữ vé (10 phút) trên server
+            $holdKey = $this->holdKey($showtimeId, $seatCodes);
+            $holdExpiresAt = (int)($_SESSION['checkout_hold'][$holdKey] ?? 0);
+            if ($holdExpiresAt <= 0 || time() > $holdExpiresAt) {
+                unset($_SESSION['checkout_hold'][$holdKey]);
+                $_SESSION['checkout_error'] = 'Đã hết thời gian giữ vé (10 phút). Vui lòng chọn lại ghế!';
+                redirect("/cinema/seats?showtime_id={$showtimeId}");
             }
 
             $placeholders = implode(',', array_fill(0, count($seatCodes), '?'));
@@ -406,6 +422,7 @@ class CinemaController
                 }
 
                 $pdo->commit();
+                unset($_SESSION['checkout_hold'][$holdKey]);
             } catch (\Exception $e) {
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
@@ -506,6 +523,13 @@ class CinemaController
             }
         }
 
+        // Thời gian giữ vé (10 phút = 600 giây) gắn với phiên & danh sách ghế
+        $holdKey = $this->holdKey($showtimeId, $seatList);
+        if (empty($_SESSION['checkout_hold'][$holdKey]) || $_SESSION['checkout_hold'][$holdKey] <= time()) {
+            $_SESSION['checkout_hold'][$holdKey] = time() + 600;
+        }
+        $holdRemainingSeconds = max(0, (int)$_SESSION['checkout_hold'][$holdKey] - time());
+
         return view('client/cinema/checkout', compact(
             'showtime',
             'showtimeId',
@@ -519,7 +543,8 @@ class CinemaController
             'user',
             'availablePromos',
             'promoMap',
-            'loyalty'
+            'loyalty',
+            'holdRemainingSeconds'
         ));
     }
 

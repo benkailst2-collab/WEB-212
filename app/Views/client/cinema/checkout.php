@@ -15,9 +15,10 @@ $ticketTotal     = (int)($ticketTotal ?? 150000);
 $comboTotal      = (int)($comboTotal ?? 0);
 $grandTotal      = (int)($grandTotal ?? ($ticketTotal + $comboTotal));
 $user            = $user ?? (function_exists('currentUser') ? currentUser() : null);
-$availablePromos = $availablePromos ?? [];
-$promoMap        = $promoMap ?? [];
-$loyalty         = $loyalty ?? null;
+$availablePromos      = $availablePromos ?? [];
+$promoMap             = $promoMap ?? [];
+$loyalty              = $loyalty ?? null;
+$holdRemainingSeconds = max(0, (int)($holdRemainingSeconds ?? 600));
 
 $defaultName  = $user['full_name'] ?? '';
 $defaultEmail = $user['email'] ?? '';
@@ -25,16 +26,30 @@ $defaultPhone = $user['phone'] ?? '';
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-  <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <a href="/cinema/seats?showtime_id=<?= $showtimeId ?>" class="inline-flex items-center gap-2 text-xs text-gray-400 hover:text-white">
       <i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại chọn ghế
     </a>
 
-    <div class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold">
+    <div id="timer-badge" class="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 text-amber-400 px-4 py-1.5 rounded-full text-xs font-semibold">
       <i data-lucide="clock" class="w-4 h-4 animate-pulse"></i>
       <span>Thời gian giữ vé còn:</span>
-      <span class="font-mono text-sm font-bold" id="timer">10:00</span>
+      <span class="font-mono text-sm font-bold" id="timer"><?= sprintf('%02d:%02d', intdiv($holdRemainingSeconds, 60), $holdRemainingSeconds % 60) ?></span>
     </div>
+  </div>
+
+  <!-- Thông báo hết giờ giữ vé -->
+  <div id="hold-expired-banner" class="<?= $holdRemainingSeconds > 0 ? 'hidden' : '' ?> mb-6 p-4 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3 text-xs">
+      <i data-lucide="alert-triangle" class="w-5 h-5 text-red-400 shrink-0"></i>
+      <div>
+        <p class="font-bold text-red-300 text-sm">Đã hết thời gian giữ vé (10 phút)!</p>
+        <p class="text-red-200/80 mt-0.5">Ghế bạn chọn đã hết thời gian tạm giữ. Vui lòng quay lại để chọn lại ghế.</p>
+      </div>
+    </div>
+    <a href="/cinema/seats?showtime_id=<?= $showtimeId ?>" class="px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold text-xs text-center whitespace-nowrap transition-colors">
+      Chọn lại ghế &rarr;
+    </a>
   </div>
 
   <form method="post" action="/cinema/checkout" id="checkout-form">
@@ -139,6 +154,7 @@ $defaultPhone = $user['phone'] ?? '';
                   $dText = $ap['discount_type'] === 'percent' ? "Giảm {$ap['discount_value']}%" : "Giảm " . number_format($ap['discount_value'], 0, ',', '.') . "₫";
                 ?>
                   <div onclick="selectPromoQuick('<?= htmlspecialchars($ap['code']) ?>')"
+                       data-promo-card="<?= htmlspecialchars($ap['code']) ?>"
                        class="p-2.5 rounded-xl bg-gray-950 hover:bg-gray-800/80 border border-gray-800 hover:border-amber-500/50 cursor-pointer flex items-center justify-between transition-all">
                     <div>
                       <div class="flex items-center gap-1.5">
@@ -238,9 +254,10 @@ $defaultPhone = $user['phone'] ?? '';
             </div>
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+          <button type="submit" id="btn-checkout-submit" <?= $holdRemainingSeconds <= 0 ? 'disabled' : '' ?>
+                  class="w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed disabled:shadow-none text-gray-950 font-extrabold text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
             <i data-lucide="lock" class="w-4 h-4"></i>
-            Xác nhận thanh toán
+            <span id="btn-checkout-text"><?= $holdRemainingSeconds <= 0 ? 'Đã hết thời gian giữ vé' : 'Xác nhận thanh toán' ?></span>
           </button>
         </div>
       </div>
@@ -249,17 +266,57 @@ $defaultPhone = $user['phone'] ?? '';
 </div>
 
 <script>
-  let timeLeft = 600;
-  setInterval(() => {
-    if (timeLeft <= 0) return;
-    timeLeft--;
-    const mins = Math.floor(timeLeft / 60);
-    const secs = timeLeft % 60;
+  const expireAtMs = Date.now() + <?= $holdRemainingSeconds ?> * 1000;
+  let isHoldExpired = <?= $holdRemainingSeconds <= 0 ? 'true' : 'false' ?>;
+
+  function handleHoldExpired() {
+    isHoldExpired = true;
+    const el = document.getElementById('timer');
+    if (el) el.innerText = '00:00';
+
+    const badge = document.getElementById('timer-badge');
+    if (badge) {
+      badge.className = 'flex items-center gap-2 bg-red-500/10 border border-red-500/40 text-red-400 px-4 py-1.5 rounded-full text-xs font-semibold';
+    }
+
+    const banner = document.getElementById('hold-expired-banner');
+    if (banner) banner.classList.remove('hidden');
+
+    const btn = document.getElementById('btn-checkout-submit');
+    const btnText = document.getElementById('btn-checkout-text');
+    if (btn) btn.disabled = true;
+    if (btnText) btnText.innerText = 'Đã hết thời gian giữ vé';
+  }
+
+  function updateCountdown() {
+    const left = Math.max(0, Math.ceil((expireAtMs - Date.now()) / 1000));
     const el = document.getElementById('timer');
     if (el) {
+      const mins = Math.floor(left / 60);
+      const secs = left % 60;
       el.innerText = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
     }
-  }, 1000);
+    if (left <= 0) {
+      handleHoldExpired();
+      if (timerInterval) clearInterval(timerInterval);
+    }
+  }
+
+  let timerInterval = null;
+  if (isHoldExpired) {
+    handleHoldExpired();
+  } else {
+    updateCountdown();
+    timerInterval = setInterval(updateCountdown, 1000);
+  }
+
+  document.getElementById('checkout-form')?.addEventListener('submit', function (e) {
+    if (isHoldExpired || Date.now() >= expireAtMs) {
+      e.preventDefault();
+      handleHoldExpired();
+      alert('Đã hết thời gian giữ vé (10 phút). Vui lòng chọn lại ghế!');
+    }
+  });
 
   const TICKET_TOTAL = <?= (int)$ticketTotal ?>;
   const COMBO_TOTAL  = <?= (int)$comboTotal ?>;
@@ -331,12 +388,21 @@ $defaultPhone = $user['phone'] ?? '';
     }
   }
 
+  function highlightPromoCard(activeCode) {
+    document.querySelectorAll('[data-promo-card]').forEach(card => {
+      const active = activeCode !== '' && card.getAttribute('data-promo-card') === activeCode;
+      card.classList.toggle('border-amber-500', active);
+      card.classList.toggle('bg-amber-500/10', active);
+    });
+  }
+
   function applyPromo() {
     const code = document.getElementById('promo-input').value.trim().toUpperCase();
     const fb = document.getElementById('promo-feedback');
     if (!code) {
       promoCode = '';
       fb.classList.add('hidden');
+      highlightPromoCard('');
       recalc();
       return;
     }
@@ -346,17 +412,55 @@ $defaultPhone = $user['phone'] ?? '';
       promoCode = code;
       fb.className = 'text-xs mt-2 text-emerald-400';
       fb.innerText = 'Áp dụng thành công: ' + (p.type === 'percent' ? 'giảm ' + p.value + '%' : 'giảm ' + vnd(p.value)) + '!' + (p.desc ? ' (' + p.desc + ')' : '');
+      highlightPromoCard(code);
     } else {
       promoCode = '';
       fb.className = 'text-xs mt-2 text-red-400';
       fb.innerText = 'Mã khuyến mãi không hợp lệ hoặc đã hết hạn.';
+      highlightPromoCard('');
     }
     recalc();
   }
 
   function selectPromoQuick(code) {
-    document.getElementById('promo-input').value = code;
-    applyPromo();
+    const input = document.getElementById('promo-input');
+    input.value = code;
+    input.focus();
+
+    // Chỉ điền mã vào ô nhập, CHƯA tự áp dụng trừ tiền cho tới khi bấm nút "Áp dụng"
+    promoCode = '';
+    const fb = document.getElementById('promo-feedback');
+    fb.classList.remove('hidden');
+    fb.className = 'text-xs mt-2 text-amber-400';
+    fb.innerText = 'Đã chọn mã ' + code + '. Bấm nút "Áp dụng" để trừ tiền.';
+    highlightPromoCard(code);
+    recalc();
+  }
+
+  const promoInputEl = document.getElementById('promo-input');
+  if (promoInputEl) {
+    promoInputEl.addEventListener('input', function () {
+      const val = this.value.trim().toUpperCase();
+      const fb = document.getElementById('promo-feedback');
+      if (val === '') {
+        promoCode = '';
+        fb.classList.add('hidden');
+        highlightPromoCard('');
+        recalc();
+      } else if (promoCode !== '' && val !== promoCode) {
+        promoCode = '';
+        fb.classList.remove('hidden');
+        fb.className = 'text-xs mt-2 text-amber-400';
+        fb.innerText = 'Mã đã thay đổi. Bấm nút "Áp dụng" để trừ tiền.';
+        highlightPromoCard('');
+        recalc();
+      }
+    });
+    promoInputEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+      }
+    });
   }
 
   function useMaxPoints() {
