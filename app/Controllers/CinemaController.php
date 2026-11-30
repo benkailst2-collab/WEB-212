@@ -665,6 +665,14 @@ class CinemaController
     }
 
     /**
+     * Trang Hỗ trợ khách hàng: Quy định đặt vé, Bảo mật, FAQ
+     */
+    public function support()
+    {
+        return view('client/cinema/support');
+    }
+
+    /**
      * Tùy chọn: Chạy toàn bộ ứng dụng bằng React SPA
      */
     public function spa()

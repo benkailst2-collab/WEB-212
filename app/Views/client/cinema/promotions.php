@@ -84,6 +84,82 @@ $loyalty    = $loyalty ?? null;
     </div>
   </div>
 
+  <!-- ─── Khuyến mãi & Đặc quyền Hạng Thành Viên ─── -->
+  <div id="member-deals" class="scroll-mt-24 mb-14">
+    <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+      <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
+      Khuyến Mãi &amp; Đặc Quyền Thành Viên
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <?php
+      $tierCards = [
+        'member' => [
+          'badge' => 'bg-gray-800 text-gray-200 border-gray-700',
+          'desc'  => 'Dành cho mọi tài khoản đăng ký mới tại MovieGo.',
+          'perks' => [
+            'Tích ngay ' . Loyalty::EARN_TICKET_PCT . '% tiền vé & ' . Loyalty::EARN_COMBO_PCT . '% bắp nước',
+            'Đổi điểm trực tiếp khi thanh toán (1 điểm = ' . number_format(Loyalty::POINT_VALUE, 0, ',', '.') . '₫)',
+            'Nhận toàn bộ mã voucher ưu đãi hằng tháng',
+          ],
+        ],
+        'vip' => [
+          'badge' => 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+          'desc'  => 'Dành cho thành viên có tổng chi tiêu từ 4.000.000₫.',
+          'perks' => [
+            'Đầy đủ quyền lợi tích & đổi điểm của hạng Member',
+            'Ưu tiên giữ chỗ & nhận thông báo suất chiếu sớm',
+            'Ưu đãi combo bắp nước & quà tặng sinh nhật thành viên',
+          ],
+        ],
+        'vvip' => [
+          'badge' => 'bg-gradient-to-r from-amber-500 to-yellow-400 text-gray-950 border-amber-400',
+          'desc'  => 'Hạng cao cấp nhất với tổng chi tiêu từ 8.000.000₫.',
+          'perks' => [
+            'Đầy đủ quyền lợi tích điểm & voucher của hạng VIP',
+            'Đặc quyền vé mời sự kiện ra mắt phim & suất chiếu IMAX',
+            'Hỗ trợ ưu tiên qua hotline CSKH 1900 6017',
+          ],
+        ],
+      ];
+      foreach (Loyalty::TIERS as $t):
+        $info = $tierCards[$t['code']] ?? $tierCards['member'];
+        $isCurrent = $loyalty && $loyalty['tier'] === $t['name'];
+      ?>
+        <div class="bg-gray-900/80 border <?= $isCurrent ? 'border-amber-500/60 shadow-lg shadow-amber-500/10' : 'border-gray-800' ?> rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full border text-xs font-black uppercase tracking-wide <?= $info['badge'] ?>">
+                <?= htmlspecialchars($t['name']) ?>
+              </span>
+              <?php if ($isCurrent): ?>
+                <span class="text-[11px] font-bold text-emerald-400">Hạng hiện tại</span>
+              <?php else: ?>
+                <span class="text-[11px] text-gray-500">
+                  <?= $t['min'] > 0 ? 'Từ ' . number_format($t['min'], 0, ',', '.') . '₫' : 'Miễn phí' ?>
+                </span>
+              <?php endif; ?>
+            </div>
+            <p class="text-xs text-gray-400 mb-4"><?= $info['desc'] ?></p>
+            <ul class="space-y-2 text-xs text-gray-300">
+              <?php foreach ($info['perks'] as $perk): ?>
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                  <span><?= $perk ?></span>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+          <div class="pt-5 mt-5 border-t border-gray-800/80">
+            <a href="<?= $user ? '/cinema/points' : '/register' ?>" class="text-xs font-bold text-amber-400 hover:text-amber-300 inline-flex items-center gap-1 transition-colors">
+              <span><?= $user ? 'Xem điểm & hạng của bạn' : 'Đăng ký tham gia ngay' ?></span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+
   <!-- ─── Danh sách Voucher / Khuyến mãi hiện có ─── -->
   <div>
     <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">

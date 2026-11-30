@@ -77,6 +77,7 @@ switch ($path) {
     case '/cinema/promotions':      echo $client->promotions();break;
     case '/cinema/points':          echo $client->points();    break;
     case '/cinema/ticket':          echo $client->ticket();    break;
+    case '/cinema/support':         echo $client->support();   break;
     case '/cinema/spa':             echo $client->spa();       break;
 
     case '/login':                  echo $auth->login();       break;

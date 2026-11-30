@@ -22,8 +22,8 @@
         <ul class="space-y-2 text-xs text-gray-400">
           <li><a href="/cinema#now-showing" class="hover:text-amber-400 transition-colors">Phim đang chiếu</a></li>
           <li><a href="/cinema#coming-soon" class="hover:text-amber-400 transition-colors">Phim sắp chiếu</a></li>
-          <li><a href="/cinema" class="hover:text-amber-400 transition-colors">Suất chiếu đặc biệt</a></li>
-          <li><a href="/cinema" class="hover:text-amber-400 transition-colors">Khuyến mãi thành viên</a></li>
+          <li><a href="/cinema#now-showing" class="hover:text-amber-400 transition-colors">Suất chiếu đặc biệt</a></li>
+          <li><a href="/cinema/promotions#member-deals" class="hover:text-amber-400 transition-colors">Khuyến mãi thành viên</a></li>
         </ul>
       </div>
 
@@ -31,9 +31,9 @@
       <div>
         <h4 class="text-white text-sm font-semibold mb-3">Hỗ trợ khách hàng</h4>
         <ul class="space-y-2 text-xs text-gray-400">
-          <li><a href="#" class="hover:text-amber-400 transition-colors">Quy định đặt vé online</a></li>
-          <li><a href="#" class="hover:text-amber-400 transition-colors">Chính sách bảo mật</a></li>
-          <li><a href="#" class="hover:text-amber-400 transition-colors">Câu hỏi thường gặp (FAQ)</a></li>
+          <li><a href="/cinema/support#booking-rules" class="hover:text-amber-400 transition-colors">Quy định đặt vé online</a></li>
+          <li><a href="/cinema/support#privacy-policy" class="hover:text-amber-400 transition-colors">Chính sách bảo mật</a></li>
+          <li><a href="/cinema/support#faq" class="hover:text-amber-400 transition-colors">Câu hỏi thường gặp (FAQ)</a></li>
           <?php if (function_exists('isAdmin') && isAdmin()): ?>
           <li><a href="/admin/cinema" class="hover:text-amber-400 transition-colors">Cổng quản trị nội bộ</a></li>
           <?php endif; ?>
