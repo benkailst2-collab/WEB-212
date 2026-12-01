@@ -24,6 +24,7 @@ $__activeNav = match ($__reqPath) {
   '/cinema/ticket'     => 'ticket',
   '/cinema/support'    => 'support',
   '/cinema/points'     => 'points',
+  '/cinema/profile'    => 'profile',
   default              => '',
 };
 
@@ -117,9 +118,10 @@ $__mobileNavClass = function (string $key) use ($__activeNav): string {
             <span>⭐</span>
             <span><?= number_format((int)($__u['points_balance'] ?? 0), 0, ',', '.') ?> điểm</span>
           </a>
-          <span class="hidden sm:inline text-xs font-semibold text-gray-300 max-w-[120px] truncate" title="<?= $h($__u['email']) ?>">
-            <?= $h($__u['full_name']) ?>
-          </span>
+          <a href="/cinema/profile" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border transition-colors <?= $__activeNav === 'profile' ? 'bg-amber-500/15 border-amber-500/50 text-amber-400' : 'border-gray-800 bg-gray-900/70 text-gray-200 hover:border-amber-500/40 hover:text-amber-400' ?>" title="Hồ sơ cá nhân (<?= $h($__u['email']) ?>)">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="text-xs font-semibold max-w-[120px] truncate"><?= $h($__u['full_name']) ?></span>
+          </a>
           <form method="post" action="/logout" class="inline">
             <input type="hidden" name="csrf" value="<?= $h(function_exists('csrf_token') ? csrf_token() : '') ?>">
             <button type="submit" class="px-3 py-1.5 rounded-xl border border-gray-700 hover:border-amber-500/50 text-xs font-medium text-gray-300 hover:text-amber-400 transition-colors">Đăng xuất</button>
@@ -145,6 +147,7 @@ $__mobileNavClass = function (string $key) use ($__activeNav): string {
       <a href="/cinema/ticket" data-mobile-nav="ticket" class="<?= $__mobileNavClass('ticket') ?>">Tra cứu vé</a>
       <a href="/cinema/support" data-mobile-nav="support" class="<?= $__mobileNavClass('support') ?>">Hỗ trợ khách hàng</a>
       <?php if ($__u): ?>
+        <a href="/cinema/profile" class="<?= $__mobileNavClass('profile') ?>">Hồ sơ cá nhân (<?= $h($__u['full_name']) ?>)</a>
         <a href="/cinema/points" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-amber-400 bg-amber-500/10 <?= $__activeNav === 'points' ? 'border border-amber-500/40' : '' ?>">
           <span>⭐ Điểm thưởng của bạn</span>
           <span><?= number_format((int)($__u['points_balance'] ?? 0), 0, ',', '.') ?> điểm</span>
