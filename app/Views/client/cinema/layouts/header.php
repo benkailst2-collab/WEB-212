@@ -22,6 +22,7 @@ $__activeNav = match ($__reqPath) {
   '/', '/cinema'       => 'home',
   '/cinema/promotions' => 'promotions',
   '/cinema/ticket'     => 'ticket',
+  '/cinema/support'    => 'support',
   '/cinema/points'     => 'points',
   default              => '',
 };
@@ -88,12 +89,13 @@ $__mobileNavClass = function (string $key) use ($__activeNav): string {
       </a>
 
       <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+      <nav class="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium whitespace-nowrap">
         <a href="/cinema" data-nav="home" class="<?= $__navClass('home') ?>">Trang chủ</a>
         <a href="/cinema#now-showing" data-nav="now-showing" class="<?= $__navClass('now-showing') ?>">Phim đang chiếu</a>
         <a href="/cinema#coming-soon" data-nav="coming-soon" class="<?= $__navClass('coming-soon') ?>">Phim sắp chiếu</a>
         <a href="/cinema/promotions" data-nav="promotions" class="<?= $__navClass('promotions') ?>">Khuyến mãi</a>
         <a href="/cinema/ticket" data-nav="ticket" class="<?= $__navClass('ticket') ?>">Tra cứu vé</a>
+        <a href="/cinema/support" data-nav="support" class="<?= $__navClass('support') ?>">Hỗ trợ khách hàng</a>
         <?php if ($__u): ?>
           <a href="/cinema/points" data-nav="points" class="<?= $__navClass('points') ?>">Điểm thưởng</a>
         <?php endif; ?>
@@ -141,6 +143,7 @@ $__mobileNavClass = function (string $key) use ($__activeNav): string {
       <a href="/cinema#coming-soon" data-mobile-nav="coming-soon" class="<?= $__mobileNavClass('coming-soon') ?>">Phim sắp chiếu</a>
       <a href="/cinema/promotions" data-mobile-nav="promotions" class="<?= $__mobileNavClass('promotions') ?>">Khuyến mãi</a>
       <a href="/cinema/ticket" data-mobile-nav="ticket" class="<?= $__mobileNavClass('ticket') ?>">Tra cứu vé</a>
+      <a href="/cinema/support" data-mobile-nav="support" class="<?= $__mobileNavClass('support') ?>">Hỗ trợ khách hàng</a>
       <?php if ($__u): ?>
         <a href="/cinema/points" class="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-amber-400 bg-amber-500/10 <?= $__activeNav === 'points' ? 'border border-amber-500/40' : '' ?>">
           <span>⭐ Điểm thưởng của bạn</span>
