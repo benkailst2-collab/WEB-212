@@ -292,19 +292,7 @@ INSERT INTO showtimes (id, movie_id, screen_id, starts_at, format, base_price) V
 (4, 2, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 3'), CONCAT(CURDATE(),' 09:30:00'), 'IMAX', 120000),
 (5, 3, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 4'), CONCAT(CURDATE(),' 10:00:00'), '2D',   70000),
 (6, 5, (SELECT id FROM screens WHERE cinema_id=2 AND name='Phòng 5'), CONCAT(CURDATE(),' 14:30:00'), '2D',   65000),
-(7, 2, (SELECT id FROM screens WHERE cinema_id=2 AND name='Phòng 2'), CONCAT(CURDATE(),' 19:00:00'), '2D',   75000),
-(8, 7, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 5'), CONCAT(CURDATE(),' 15:00:00'), 'IMAX', 120000),
-(9, 7, (SELECT id FROM screens WHERE cinema_id=3 AND name='Phòng 1'), CONCAT(CURDATE(),' 19:30:00'), '2D',   85000),
-(10, 8, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 6'), CONCAT(CURDATE(),' 17:15:00'), '2D',   80000),
-(11, 8, (SELECT id FROM screens WHERE cinema_id=2 AND name='Phòng 3'), CONCAT(CURDATE(),' 20:00:00'), '3D',   95000),
-(12, 9, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 7'), CONCAT(CURDATE(),' 18:30:00'), 'IMAX', 120000),
-(13, 9, (SELECT id FROM screens WHERE cinema_id=4 AND name='Phòng 1'), CONCAT(CURDATE(),' 20:15:00'), '2D',   75000),
-(14, 10, (SELECT id FROM screens WHERE cinema_id=2 AND name='Phòng 4'), CONCAT(CURDATE(),' 16:45:00'), '2D',   75000),
-(15, 10, (SELECT id FROM screens WHERE cinema_id=3 AND name='Phòng 2'), CONCAT(CURDATE(),' 21:00:00'), '2D',   80000),
-(16, 11, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 8'), CONCAT(CURDATE(),' 11:00:00'), '2D',   70000),
-(17, 11, (SELECT id FROM screens WHERE cinema_id=4 AND name='Phòng 2'), CONCAT(CURDATE(),' 14:00:00'), '2D',   65000),
-(18, 12, (SELECT id FROM screens WHERE cinema_id=1 AND name='Phòng 2'), CONCAT(CURDATE(),' 20:30:00'), 'IMAX', 120000),
-(19, 12, (SELECT id FROM screens WHERE cinema_id=3 AND name='Phòng 3'), CONCAT(CURDATE(),' 18:00:00'), '2D',   85000);
+(7, 2, (SELECT id FROM screens WHERE cinema_id=2 AND name='Phòng 2'), CONCAT(CURDATE(),' 19:00:00'), '2D',   75000);
 
 INSERT INTO combos (id, name, description, icon, price) VALUES
 (1, 'Combo Solo',    '1 Bắp lớn + 1 Nước lớn',    '🍿',   79000),
