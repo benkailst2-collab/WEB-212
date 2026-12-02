@@ -36,7 +36,7 @@ class CinemaController
             $params[] = "%{$search}%";
         }
         if ($selectedGenre !== '') {
-            $where[] = "g.name = ?";
+            $where[] = "m.id IN (SELECT mg2.movie_id FROM movie_genres mg2 JOIN genres g2 ON g2.id = mg2.genre_id WHERE g2.name = ?)";
             $params[] = $selectedGenre;
         }
 
@@ -243,7 +243,7 @@ class CinemaController
             $customerName   = trim($_POST['customer_name'] ?? '');
             $customerPhone  = trim($_POST['customer_phone'] ?? '');
             $customerEmail  = trim($_POST['customer_email'] ?? '');
-            $paymentMethod  = trim($_POST['payment_method'] ?? 'momo');
+            $paymentMethod  = in_array(trim($_POST['payment_method'] ?? ''), ['momo', 'vnpay', 'card', 'zalopay']) ? trim($_POST['payment_method']) : 'momo';
             $promoCode      = strtoupper(trim($_POST['promo_code'] ?? ''));
             $pointsWanted   = max(0, (int)($_POST['points_used'] ?? 0));
 
@@ -354,6 +354,9 @@ class CinemaController
                     } else {
                         $discount = (int)$promo['discount_value'];
                     }
+                } else {
+                    $_SESSION['checkout_error'] = "Mã giảm giá '{$promoCode}' không tồn tại hoặc đã hết hạn.";
+                    redirect("/cinema/checkout?showtime_id={$showtimeId}&seats=" . urlencode($seatsParam) . "&combos=" . urlencode($combosJson));
                 }
             }
 
@@ -595,22 +598,35 @@ class CinemaController
         $searchResults = [];
         $searched = false;
 
+        $user = currentUser();
+        $privacyNotice = '';
+
         if ($phone !== '') {
             $searched = true;
-            $stmt = $pdo->prepare(
-                "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
-                 FROM orders o
-                 JOIN showtimes s ON s.id = o.showtime_id
-                 JOIN movies m ON m.id = s.movie_id
-                 JOIN screens sc ON sc.id = s.screen_id
-                 JOIN cinemas c ON c.id = sc.cinema_id
-                 WHERE o.customer_phone = ?
-                 ORDER BY o.created_at DESC"
-            );
-            $stmt->execute([$phone]);
-            $searchResults = $stmt->fetchAll();
-            if (!empty($searchResults)) {
-                $code = $searchResults[0]['code'];
+            $canSearchPhoneOnly = ($user && ($user['phone'] === $phone || isAdmin()));
+
+            if (!$canSearchPhoneOnly && $code === '') {
+                $privacyNotice = 'Vì lý do bảo mật, vui lòng nhập kèm Mã vé (ORD-...) hoặc đăng nhập tài khoản để tra cứu theo số điện thoại.';
+            } else {
+                $sql = "SELECT o.*, m.title AS movie_title, s.starts_at, c.name AS cinema_name
+                        FROM orders o
+                        JOIN showtimes s ON s.id = o.showtime_id
+                        JOIN movies m ON m.id = s.movie_id
+                        JOIN screens sc ON sc.id = s.screen_id
+                        JOIN cinemas c ON c.id = sc.cinema_id
+                        WHERE o.customer_phone = ?";
+                $params = [$phone];
+                if ($code !== '') {
+                    $sql .= " AND o.code = ?";
+                    $params[] = $code;
+                }
+                $sql .= " ORDER BY o.created_at DESC";
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $searchResults = $stmt->fetchAll();
+                if (!empty($searchResults)) {
+                    $code = $searchResults[0]['code'];
+                }
             }
         }
 
@@ -660,7 +676,8 @@ class CinemaController
             'code',
             'phone',
             'searchResults',
-            'searched'
+            'searched',
+            'privacyNotice'
         ));
     }
 
